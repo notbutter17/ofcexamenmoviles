@@ -22,9 +22,7 @@ class _SupplierListScreenState extends State<SupplierListScreen> {
 
   Future<void> _sincronizar() async {
     setState(() => _syncing = true);
-
     final result = await context.read<SupplierProvider>().sincronizar();
-
     if (!mounted) return;
     setState(() => _syncing = false);
 
@@ -58,22 +56,28 @@ class _SupplierListScreenState extends State<SupplierListScreen> {
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Lista de Proveedores'),
-        backgroundColor: Colors.orange,
+        title: const Text('Proveedores'),
         actions: [
           _syncing
               ? const Padding(
-                  padding: EdgeInsets.all(12.0),
-                  child: CircularProgressIndicator(color: Colors.white),
-                )
+            padding: EdgeInsets.all(14.0),
+            child: SizedBox(
+              width: 20,
+              height: 20,
+              child: CircularProgressIndicator(
+                color: Colors.white,
+                strokeWidth: 2.5,
+              ),
+            ),
+          )
               : IconButton(
-                  icon: const Icon(Icons.sync),
-                  tooltip: 'Sincronizar',
-                  onPressed: _sincronizar,
-                ),
+            icon: const Icon(Icons.sync),
+            tooltip: 'Sincronizar',
+            onPressed: _sincronizar,
+          ),
         ],
       ),
-      floatingActionButton: ElevatedButton(
+      floatingActionButton: FloatingActionButton(
         onPressed: () async {
           await Navigator.push(
             context,
@@ -87,32 +91,71 @@ class _SupplierListScreenState extends State<SupplierListScreen> {
       body: suppliers.isEmpty
           ? const Center(child: Text('No hay proveedores registrados'))
           : ListView.builder(
-              itemCount: suppliers.length,
-              itemBuilder: (context, index) {
-                final supplier = suppliers[index];
-                return ListTile(
-                  leading: Icon(
-                    supplier.isSynced ? Icons.cloud_done : Icons.cloud_off,
-                    color: supplier.isSynced ? Colors.green : Colors.red,
+        padding: const EdgeInsets.symmetric(vertical: 8),
+        itemCount: suppliers.length,
+        itemBuilder: (context, index) {
+          final supplier = suppliers[index];
+          final synced = supplier.isSynced;
+          return Card(
+            elevation: 2,
+            margin: const EdgeInsets.symmetric(
+              horizontal: 12,
+              vertical: 6,
+            ),
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(14),
+            ),
+            child: ListTile(
+              leading: CircleAvatar(
+                backgroundColor:
+                synced ? Colors.green.shade100 : Colors.red.shade100,
+                child: Icon(
+                  synced ? Icons.cloud_done : Icons.cloud_off,
+                  color: synced ? Colors.green : Colors.red,
+                ),
+              ),
+              title: Text(
+                supplier.nombre,
+                style: const TextStyle(fontWeight: FontWeight.bold),
+              ),
+              subtitle: Text('RUC: ${supplier.ruc}'),
+              trailing: Container(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 10,
+                  vertical: 4,
+                ),
+                decoration: BoxDecoration(
+                  color: synced
+                      ? Colors.green.shade50
+                      : Colors.orange.shade50,
+                  borderRadius: BorderRadius.circular(20),
+                ),
+                child: Text(
+                  synced ? 'sincronizado' : 'pendiente',
+                  style: TextStyle(
+                    color: synced
+                        ? Colors.green.shade700
+                        : Colors.orange.shade800,
+                    fontSize: 12,
+                    fontWeight: FontWeight.w600,
                   ),
-                  title: Text(supplier.nombre),
-                  subtitle: Text(
-                    'RUC: ${supplier.ruc}  •  ${supplier.isSynced ? "sincronizado" : "pendiente"}',
+                ),
+              ),
+              onTap: () async {
+                await Navigator.push(
+                  context,
+                  MaterialPageRoute(
+                    builder: (context) =>
+                        SupplierDetailScreen(idSupplier: supplier.id),
                   ),
-                  onTap: () async {
-                    await Navigator.push(
-                      context,
-                      MaterialPageRoute(
-                        builder: (context) =>
-                            SupplierDetailScreen(idSupplier: supplier.id),
-                      ),
-                    );
-                    if (!mounted) return;
-                    context.read<SupplierProvider>().loadAll();
-                  },
                 );
+                if (!mounted) return;
+                context.read<SupplierProvider>().loadAll();
               },
             ),
+          );
+        },
+      ),
     );
   }
 }

@@ -33,8 +33,6 @@ class MyApp extends StatelessWidget {
     );
   }
 
-  // Tema central: con esto AppBars, botones, inputs y FAB se ven
-  // consistentes y prolijos en TODA la app, sin tocar cada pantalla.
   ThemeData _buildTheme() {
     return ThemeData(
       useMaterial3: true,

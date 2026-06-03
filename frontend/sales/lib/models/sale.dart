@@ -6,25 +6,25 @@ class Sale {
   final String createdAt;
 
   Sale(
-    this.id,
-    this.clientName,
-    this.productName,
-    this.total,
-    this.createdAt,
-  );
+      this.id,
+      this.clientName,
+      this.productName,
+      this.total,
+      this.createdAt,
+      );
 
-  // La API devuelve: client {..}, details: [{ product {..}, quantity }], total, created_at
-  // Mostramos el nombre del cliente y el del primer producto.
   factory Sale.fromJson(Map<String, dynamic> json) {
     final details = json['details'] as List<dynamic>;
-    final productName = details.isNotEmpty
-        ? details[0]['product']['name'].toString()
-        : '-';
+    final count = details.length;
+    final first =
+    count > 0 ? details[0]['product']['name'].toString() : '-';
+    // Si hay más de un producto, lo indico: "Laptop +2 más"
+    final label = count > 1 ? '$first +${count - 1} más' : first;
 
     return Sale(
       json['id'],
       json['client']['name'].toString(),
-      productName,
+      label,
       double.parse(json['total'].toString()),
       json['created_at'].toString(),
     );

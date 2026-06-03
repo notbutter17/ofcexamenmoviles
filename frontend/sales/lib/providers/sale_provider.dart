@@ -19,22 +19,20 @@ class SaleProvider extends ChangeNotifier {
   List<Client> get clients => _clients;
   List<Product> get products => _products;
 
-  // Lista de ventas (para la pantalla de listado)
   Future<void> loadAll() async {
     _sales = await _service.all();
     notifyListeners();
   }
 
-  // Carga clientes y productos desde la API (para los dropdowns del formulario)
   Future<void> loadFormData() async {
     _clients = await _clientService.all();
     _products = await _productService.all();
     notifyListeners();
   }
 
-  // Registra la venta y refresca la lista
-  Future<void> save(int clientId, int productId) async {
-    await _service.save(clientId, productId);
+  // Ahora recibe la lista de detalles del carrito.
+  Future<void> save(int clientId, List<Map<String, dynamic>> details) async {
+    await _service.save(clientId, details);
     await loadAll();
   }
 }

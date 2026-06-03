@@ -22,11 +22,8 @@ class _SaleListScreenState extends State<SaleListScreen> {
     final sales = context.watch<SaleProvider>().sales;
 
     return Scaffold(
-      appBar: AppBar(
-        title: const Text('Lista de Ventas'),
-        backgroundColor: Colors.orange,
-      ),
-      floatingActionButton: ElevatedButton(
+      appBar: AppBar(title: const Text('Ventas')),
+      floatingActionButton: FloatingActionButton(
         onPressed: () async {
           await Navigator.push(
             context,
@@ -40,20 +37,44 @@ class _SaleListScreenState extends State<SaleListScreen> {
       body: sales.isEmpty
           ? const Center(child: Text('No hay ventas registradas'))
           : ListView.builder(
-              itemCount: sales.length,
-              itemBuilder: (context, index) {
-                final sale = sales[index];
-                return ListTile(
-                  leading: const Icon(
-                    Icons.point_of_sale,
-                    color: Colors.orange,
-                  ),
-                  title: Text('${sale.clientName} - ${sale.productName}'),
-                  subtitle: Text('Fecha: ${sale.createdAt.split('T')[0]}'),
-                  trailing: Text('S/ ${sale.total.toStringAsFixed(2)}'),
-                );
-              },
+        padding: const EdgeInsets.symmetric(vertical: 8),
+        itemCount: sales.length,
+        itemBuilder: (context, index) {
+          final sale = sales[index];
+          return Card(
+            elevation: 2,
+            margin: const EdgeInsets.symmetric(
+              horizontal: 12,
+              vertical: 6,
             ),
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(14),
+            ),
+            child: ListTile(
+              leading: CircleAvatar(
+                backgroundColor: Colors.orange.shade100,
+                child: const Icon(
+                  Icons.point_of_sale,
+                  color: Colors.orange,
+                ),
+              ),
+              title: Text(
+                '${sale.clientName} - ${sale.productName}',
+                style: const TextStyle(fontWeight: FontWeight.bold),
+              ),
+              subtitle: Text('Fecha: ${sale.createdAt.split('T')[0]}'),
+              trailing: Text(
+                'S/ ${sale.total.toStringAsFixed(2)}',
+                style: TextStyle(
+                  fontWeight: FontWeight.bold,
+                  color: Colors.orange.shade800,
+                  fontSize: 16,
+                ),
+              ),
+            ),
+          );
+        },
+      ),
     );
   }
 }
